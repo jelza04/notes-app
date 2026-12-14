@@ -1,0 +1,47 @@
+# Runs the Notes app together with MongoDB.
+#   docker compose up -d      start both containers in the background
+#   docker compose ps         see them running
+#   docker compose down       stop and remove containers (the data volume is KEPT)
+#   docker compose down -v    ...and also delete the data volume
+
+name: notes
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: notes-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db               # persistent storage: notes survive container restarts
+    networks:
+      - notes-net
+    # no "ports:" on purpose: MongoDB is reachable only by the app on the private network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  app:
+    image: jiyajabi/notes-app:1.0.0       # the image pushed to Docker Hub
+    build: .                              # (or build it from the Dockerfile if not present)
+    container_name: notes-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"                       # host:container -> open http://localhost:3000
+    environment:
+      MONGO_URL: mongodb://mongo:27017/notesdb   # "mongo" = service name, resolved by Docker's DNS
+      APP_VERSION: "1.0.0"
+    depends_on:
+      mongo:
+        condition: service_healthy        # start the app only after MongoDB answers ping
+    networks:
+      - notes-net
+
+networks:
+  notes-net:
+    driver: bridge                        # private network shared by app and mongo
+
+volumes:
+  mongo-data:                             # named volume managed by Docker
