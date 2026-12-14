@@ -19,9 +19,9 @@ services:
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
+      timeout: 30s                        # mongosh can take >5s to start on a busy laptop
+      retries: 10
+      start_period: 40s
 
   app:
     image: jiyajabi/notes-app:1.0.0       # the image pushed to Docker Hub
