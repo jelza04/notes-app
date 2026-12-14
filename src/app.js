@@ -78,7 +78,9 @@ function renderPage(list, dbOk) {
     <input name="text" placeholder="Write a note..." maxlength="200" required>
     <button>Add</button>
   </form>
+    <h3>Total notes: ${list.length}</h3>
   <ul>${items}</ul>
+
   <footer>Notes App v${escapeHtml(APP_VERSION)} · served by container ${escapeHtml(os.hostname())}</footer>
 </body>
 </html>`;
